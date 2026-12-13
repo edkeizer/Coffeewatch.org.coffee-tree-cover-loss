@@ -132,13 +132,56 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .tc-selstats b{display:block;font-weight:900;font-size:1.5rem;letter-spacing:-0.5px;text-transform:none;color:var(--cw-cream);font-variant-numeric:tabular-nums}
 .tc .tc-selstats b.good{color:#9FD39A}
 .tc .tc-selstats b.bad{color:#FF9B7A}
+.tc-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tc-nav a{color:var(--cw-cream);text-decoration:none;font-weight:800;letter-spacing:.04em}
+.tc-nav a:hover{color:var(--cw-amber)}
+.tc-btn{display:inline-block;background:var(--cw-orange);color:#fff;font-family:var(--cw-sans);font-weight:700;font-size:13px;text-decoration:none;border:0;border-radius:5px;padding:8px 14px;cursor:pointer;text-transform:none;letter-spacing:0}
+.tc-btn:hover{background:#D84200}
+.tc-btn-sm{padding:4px 10px;font-size:12px}
+.tc-yearrow{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0}
+.tc-yearrow input{width:min(320px,50vw);accent-color:var(--cw-orange)}
+.tc-yearrow b{font-size:16px;min-width:3ch}
+.tc-mapgrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(min(100%,18rem),1fr);gap:var(--cds-gap-md);align-items:start}
+@media (max-width:900px){.tc-mapgrid{grid-template-columns:1fr}}
+.tc-mapwrap{position:relative}
+.tc-worldmap svg{display:block;cursor:grab;border-radius:5px}
+.tc-worldmap svg:active{cursor:grabbing}
+.tc-sphere{fill:#F3E7D3}
+.tc-grat{fill:none;stroke:rgba(89,59,23,.08);stroke-width:.5;vector-effect:non-scaling-stroke}
+.tc-c{stroke:none}
+.tc-has{cursor:pointer}
+.tc-border{fill:none;stroke:#FFFBF4;stroke-width:.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.tc-c.tc-hov,.tc-c.tc-sel{stroke:#593B17;stroke-width:2;vector-effect:non-scaling-stroke}
+.tc-small circle{stroke:#593B17;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}
+.tc-small circle.tc-sel{stroke-width:2.5}
+.tc-maptools{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.tc-maptools button{width:30px;height:30px;border:1px solid var(--cw-tan);background:var(--cw-paper);color:var(--cw-brown);border-radius:5px;font-size:16px;font-weight:700;cursor:pointer;line-height:1}
+.tc-wlegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-family:var(--cw-sans);font-size:12.5px;color:var(--cw-brown)}
+.tc-wlegend span{display:inline-flex;align-items:center;gap:6px}
+.tc-wlegend i{width:16px;height:12px;border-radius:2px;display:inline-block}
+.tc-mapnote{margin-bottom:0}
+.tc-side h2{margin:0 0 4px}
+.tc-side .tc-selstats{margin:8px 0}
+.tc-side .tc-selstats b{font-size:1.15rem}
+.tc-spark{margin:6px 0 12px}
+.tc-sparklab{fill:#E8D5B9;font-family:var(--cw-sans);font-size:10px}
+.tc-side-h{font-family:var(--cw-sans);font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:.04em;color:var(--cw-amber);margin:18px 0 6px}
+.tc-rank{list-style:none;margin:0;padding:0;font-family:var(--cw-sans);font-size:13px;color:var(--cw-cream)}
+.tc-rank li{position:relative;display:flex;justify-content:space-between;gap:8px;padding:4px 6px;cursor:pointer;border-radius:3px;overflow:hidden}
+.tc-rank li .bar{position:absolute;left:0;top:0;bottom:0;opacity:.6;z-index:0}
+.tc-rank li .n,.tc-rank li .v{position:relative;z-index:1}
+.tc-rank li .v{font-variant-numeric:tabular-nums;color:#E8D5B9}
+.tc-rank li:hover,.tc-rank li.sel{outline:1px solid var(--cw-amber)}
+.tc-rank li.sel .n{font-weight:800}
+.tc-tip .r.sub{color:var(--cw-tan)}
+.tc [hidden]{display:none !important}
 </style>
 </head>
 <body>
 <div id="dash-root">
 
 <div class="tc">
-  <div class="tc-band">Tree cover loss monitor · potential coffee areas · 2001–2025</div>
+  <div class="tc-band tc-nav"><span>Tree cover loss monitor · potential coffee areas · 2001–2025</span><a href="map.html">World map →</a></div>
   <div class="tc-wrap">
   <header class="tc-head" id="top">
     <h1>Tree cover loss in potential coffee areas</h1>
@@ -152,6 +195,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </select>
     </label>
     <span class="tc-thrnote">Potential coffee area: FDaP coffee probability ≥ 0.33 (2024)</span>
+    <a class="tc-btn" href="map.html">Open the world map →</a>
   </div>
 
   <section class="tc-tiles" id="headline">
@@ -367,7 +411,8 @@ window.dash=(()=>{
   const raw={tcl:window.__TCL,maps:window.__MAPS};
   const calcs={},order=[],cache={},draws=[],onDatas=[];
   const defaults={threshold:0.33,country:'Brazil'};
-  let params={...defaults},computed=false;
+  const q=new URLSearchParams(location.search).get('country');
+  let params={...defaults,...(q?{country:q}:{})},computed=false;
   const get=(id)=>{if(!computed){computed=true;for(const k of order){const c=calcs[k];cache[k]=c.fn(...c.inputs.map(get));}}return id in raw?raw[id]:cache[id];};
   const runDraw=([name,fn])=>document.querySelectorAll('[data-draw="'+name+'"]').forEach((el)=>{try{fn(el);}catch(e){console.error(name,e);}});
   const render=()=>{onDatas.forEach((f)=>{try{f();}catch(e){console.error(e);}});draws.forEach(runDraw);};
